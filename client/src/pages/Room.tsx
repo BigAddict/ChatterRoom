@@ -150,6 +150,10 @@ export const Room: React.FC = () => {
           onLeave={handleLeave}
         />
         <ChatWindow messages={messages} />
-        <MessageInput onSend={handleSend} disabled={connectionStatus !== 'connected'} />
+        <MessageInput
+          onSend={handleSend}
+          disabled={connectionStatus !== 'connected' || !cryptoReady}
+          isEncrypted={cryptoReady}
+        />
     </div>  );
 };
