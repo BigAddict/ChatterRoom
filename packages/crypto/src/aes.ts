@@ -116,3 +116,13 @@ export const aesDecrypt = async (
 
   return new Uint8Array(decrypted);
 };
+
+/**
+ * Alias for {@link aesEncrypt}.
+ */
+export const encrypt = aesEncrypt;
+
+/**
+ * Alias for {@link aesDecrypt}.
+ */
+export const decrypt = aesDecrypt;
