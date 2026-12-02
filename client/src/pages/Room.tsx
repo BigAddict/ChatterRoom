@@ -30,7 +30,12 @@ export const Room: React.FC = () => {
   // The key lives in the hash fragment so it's never sent to the server
   const encryptionKey = location.hash.slice(1);
 
-  const { keys, encrypt, decrypt, isReady: cryptoReady } = useCrypto(encryptionKey);
+  const {
+    encryptMessage,
+    decryptMessage,
+    isReady: cryptoReady,
+    error: cryptoError,
+  } = useCrypto(encryptionKey);
   const { sendMessage, connectionStatus, lastMessage } = useWebSocket(roomId ?? '');
   const { messages, userCount, addMessage, setUserCount, clearMessages } = useRoom();
   const settledUserCountRef = useRef<number | null>(null);
@@ -92,7 +97,7 @@ export const Room: React.FC = () => {
         }
 
         if (parsed.type === 'chat' && typeof parsed.data === 'string' && cryptoReady) {
-          const plaintext = await decrypt(parsed.data);
+          const plaintext = await decryptMessage(parsed.data);
           if (!cancelled) {
             addMessage({
               id: crypto.randomUUID(),
@@ -112,11 +117,11 @@ export const Room: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [lastMessage, cryptoReady, decrypt, addMessage, setUserCount]);
+  }, [lastMessage, cryptoReady, decryptMessage, addMessage, setUserCount]);
 
   const handleSend = async (plaintext: string) => {
-    if (!cryptoReady || !keys) return;
-    const encrypted = await encrypt(plaintext);
+    if (!cryptoReady) return;
+    const encrypted = await encryptMessage(plaintext);
     sendMessage(JSON.stringify({ type: 'chat', data: encrypted }));
     addMessage({
       id: crypto.randomUUID(),
@@ -132,7 +137,7 @@ export const Room: React.FC = () => {
     navigate('/');
   };
 
-  if (!roomId || !encryptionKey) {
+  if (!roomId || !encryptionKey || cryptoError) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-900 text-white">
         <p className="text-red-400">Invalid room link.</p>
